@@ -5,8 +5,461 @@
    <meta charset="UTF-8">
    <meta name="viewport" content="width=device-width, initial-scale=1.0">
    <title>Thanksgiving Turkey in Charizard Disguise | CSS Live Demo</title>
-   <link rel="stylesheet" href="style.css">
+   <style>
+      /* PAGE SETUP
+         Keep these three rules in the live-coding copy. */
+      html,
+      body {
+         overflow: hidden;
+         background: #fee;
+      }
 
+      /* Reuse the palette below. Both sides use vmin, so the square scales
+         with the shorter side of the browser window. top and left put its
+         corner at the center. translate pulls it back by half its own size. */
+      .cartoon {
+         /* Original turkey palette */
+         --brown1: #753;
+         --brown2: #975;
+         --orange1: orange;
+         --orange2: darkorange;
+         /* Charizard disguise palette */
+         --char-orange: #f08030;
+         --char-orange-dark: #e06010;
+         --char-cream: #f8e4a8;
+         --char-teal: #1f8a9c;
+         --flame-yellow: #ffe600;
+         --flame-orange: #ff6a00;
+         --flame-red: #e62200;
+
+         width: 80vmin;
+         height: 80vmin;
+         position: absolute;
+         top: 50%;
+         left: 50%;
+         transform: translate(-50%, -50%);
+      }
+
+      /* Absolute positioning lets the parts overlap. Offsets use the nearest
+         positioned ancestor. Most parts use .cartoon. The face uses .head
+         because its parts are nested inside it. border-box keeps borders
+         inside the declared width and height. */
+      .cartoon div {
+         position: absolute;
+         box-sizing: border-box;
+      }
+
+      /* STEP 1 | BODY (CHARIZARD DISGUISE)
+         Bright Charizard orange body with matching orange leg-joint shadows
+         and overflow hidden so the cream belly patch curves cleanly inside. */
+      .body {
+         width: 40%;
+         height: 40%;
+         background: var(--char-orange);
+         color: var(--char-orange);
+         border-radius: 50%;
+         overflow: hidden;
+         z-index: 3;
+         /* left measures from the canvas. translate measures from the body.
+            Together they center the body horizontally. */
+         top: 40%;
+         left: 50%;
+         transform: translate(-50%, 0);
+         /* Two sharp shadows shrink and shift down to add small details where
+            the legs meet the body. They pick up the CSS color. */
+         box-shadow:
+            -4vmin 14.5vmin 0 -13vmin,
+            4vmin 14.5vmin 0 -13vmin;
+      }
+
+      /* Cream-colored Charizard belly patch centered on the lower-front torso */
+      .body::before {
+         content: "";
+         display: block;
+         position: absolute;
+         width: 68%;
+         height: 76%;
+         background: var(--char-cream);
+         border-radius: 50% 50% 48% 48%;
+         top: 28%;
+         left: 50%;
+         transform: translate(-50%, 0);
+         box-shadow: inset 0 -1vmin 0 rgba(224, 96, 16, 0.2);
+      }
+
+      /* STEP 2 | WINGS (CHARIZARD DISGUISE)
+         Teal membrane bordered in Charizard orange on the outer wing arm. */
+      .wing {
+         height: 30%;
+         width: 20%;
+         background: var(--char-teal);
+         border-radius: 100% 0% 100% 5%;
+         border-top: 1.5vmin solid var(--char-orange);
+         border-left: 1.4vmin solid var(--char-orange);
+         box-shadow: inset 0.8vmin 0.8vmin 0 rgba(0, 0, 0, 0.14);
+         z-index: 4;
+         top: 41%;
+         left: 23%;
+         transform-origin: top right;
+         transform: rotate(-10deg);
+      }
+
+      /* The + selects the wing immediately after the first one. left: auto
+         clears the shared left offset so right can place it. scaleX(-1)
+         mirrors both the shape, borders, and tilt. */
+      .wing+.wing {
+         left: auto;
+         right: 43%;
+         transform: scaleX(-1) rotate(-10deg);
+      }
+
+      /* STEP 3 | HEAD, NECK AND FACE (ORIGINAL TURKEY)
+         Start with a circle. clip-path cuts a flat edge where the hat sits.
+         The clip extends below the circle to leave room for the neck. */
+      .head {
+         width: 19%;
+         height: 19%;
+         border-radius: 50%;
+         background: var(--brown2);
+         z-index: 5;
+         top: 15%;
+         left: 50%;
+         transform: translate(-50%, 0);
+         clip-path: polygon(0% 20%, 100% 20%, 100% 500%, 0% 500%);
+      }
+
+      /* content: "" creates a box for the neck. It starts 80% down the head
+         so the two shapes overlap. The same brown fills the join, and the
+         last two corner radii round off the bottom. */
+      .head::before {
+         content: "";
+         display: block;
+         position: absolute;
+         width: 40%;
+         height: 120%;
+         background: var(--brown2);
+         top: 80%;
+         left: 50%;
+         transform: translate(-50%, 0);
+         border-radius: 0 0 100% 100% / 30%;
+      }
+
+      /* Draw one black dot 2.5vmin left of center. With zero blur, its shadow
+         makes a second dot 5vmin to the right, so the eyes are evenly spaced. */
+      .eye {
+         width: 10%;
+         height: 10%;
+         background: black;
+         border-radius: 50%;
+         top: 45%;
+         left: 50%;
+         transform: translate(-50%, 0) translate(-2.5vmin, 0);
+         box-shadow: 5vmin 0;
+      }
+
+      /* The top and bottom borders are transparent. They taper the orange
+         left border into a triangle that points to the right. */
+      .beak {
+         width: 4vmin;
+         height: 3vmin;
+         border-left: 4vmin solid var(--orange1);
+         border-top: 1.5vmin solid transparent;
+         border-bottom: 1.5vmin solid transparent;
+         top: 60%;
+         left: 50%;
+      }
+
+      /* The snood starts at the same center line as the beak. Shifting it
+         left by its full width places it just to the left of that line. */
+      .red {
+         width: 2.5vmin;
+         height: 6vmin;
+         background: #d00;
+         border-radius: 100% / 100% 0 100% 100%;
+         top: 60%;
+         left: 50%;
+         transform: translate(-100%, 0);
+      }
+
+      /* STEP 4 | LEGS AND TOES
+         Both legs start at the center and shift -4vmin and +4vmin in opposite
+         directions beneath the body. The repeating gradient adds thin stripes. */
+      .leg {
+         width: 3%;
+         height: 21%;
+         background: var(--orange1);
+         z-index: 2;
+         top: 79%;
+         left: 50%;
+         transform: translate(-50%, 0) translate(-4vmin, 0);
+         border-radius: 5vmin / 50%;
+         background-image:
+            repeating-linear-gradient(transparent 0 10%, rgba(0, 0, 0, 0.1) 0 11%);
+      }
+
+      .leg+.leg {
+         transform: translate(-50%, 0) translate(4vmin, 0);
+      }
+
+      /* Each leg gets two splayed toes from the same rule. Both pivot at the top
+         center so they stay attached as they rotate in opposite directions. */
+      .leg::before,
+      .leg::after {
+         content: "";
+         display: block;
+         position: absolute;
+         width: 80%;
+         height: 35%;
+         left: 50%;
+         bottom: 0;
+         background: var(--orange1);
+         border-radius: 5vmin;
+         transform-origin: 50% 0;
+         transform: translate(-50%, 0) rotate(30deg);
+      }
+
+      .leg::after {
+         transform: translate(-50%, 0) rotate(-30deg);
+      }
+
+      /* STEP 5 | CHARIZARD-THEMED CAP HAT
+         Raised Charizard cranium with swept-back horns and clearly visible
+         fierce white-and-teal eyes sitting above the lowered rounded snout brim. */
+      .hat-top {
+         width: 22%;
+         height: 15.5%;
+         background: radial-gradient(circle at 50% 25%, #ff984d 0%, var(--char-orange) 62%, var(--char-orange-dark) 100%);
+         border-radius: 48% 48% 28% 28% / 76% 76% 24% 24%;
+         box-shadow: inset 0 -1.2vmin 0 rgba(168, 60, 4, 0.42);
+         top: 2%;
+         left: 50%;
+         transform: translate(-50%, 0);
+         z-index: 6;
+      }
+
+      /* Two sharp, swept-back pointed Charizard horns emerging from the crown */
+      .hat-top::before,
+      .hat-top::after {
+         content: "";
+         display: block;
+         position: absolute;
+         width: 3.8vmin;
+         height: 8.2vmin;
+         background: linear-gradient(165deg, #ff984d 0%, var(--char-orange) 45%, var(--char-orange-dark) 100%);
+         clip-path: polygon(38% 0%, 100% 100%, 0% 92%);
+         top: -5.6vmin;
+         left: 11%;
+         transform-origin: 55% 95%;
+         transform: rotate(-28deg);
+      }
+
+      .hat-top::after {
+         left: auto;
+         right: 11%;
+         clip-path: polygon(62% 0%, 100% 92%, 0% 100%);
+         transform-origin: 45% 95%;
+         transform: rotate(28deg);
+      }
+
+      /* Fierce angled white-and-teal Charizard eyes positioned cleanly above the snout */
+      .hat-eyes {
+         width: 100%;
+         height: 100%;
+         top: 0;
+         left: 0;
+      }
+
+      .hat-eyes::before,
+      .hat-eyes::after {
+         content: "";
+         display: block;
+         position: absolute;
+         width: 4vmin;
+         height: 2.8vmin;
+         background:
+            radial-gradient(circle at 68% 55%, #ffffff 0 18%, transparent 20%),
+            radial-gradient(circle at 62% 60%, #08333a 0 36%, var(--char-teal) 38% 64%, #ffffff 66%);
+         border-radius: 12% 88% 28% 72% / 22% 78% 24% 76%;
+         border-top: 0.6vmin solid #9c3604;
+         bottom: 2.3vmin;
+         left: 14%;
+         transform: rotate(12deg);
+      }
+
+      .hat-eyes::after {
+         left: auto;
+         right: 14%;
+         transform: scaleX(-1) rotate(12deg);
+      }
+
+      /* Lowered rounded Charizard dragon snout brim with two nostrils */
+      .hat-bottom {
+         width: 26%;
+         height: 6.8%;
+         border-radius: 44% 44% 50% 50% / 58% 58% 42% 42%;
+         background: linear-gradient(to bottom, var(--char-orange) 15%, var(--char-orange-dark) 100%);
+         border-top: 0.45vmin solid #ff9c54;
+         border-bottom: 0.65vmin solid #9e3806;
+         box-shadow: 0 0.7vmin 1.2vmin rgba(0, 0, 0, 0.22);
+         top: 15.2%;
+         left: 50%;
+         transform: translate(-50%, 0);
+         z-index: 7;
+      }
+
+      /* Left and right dragon nostrils on Charizard's snout */
+      .hat-bottom::before,
+      .hat-bottom::after {
+         content: "";
+         display: block;
+         position: absolute;
+         width: 1.1vmin;
+         height: 1.5vmin;
+         background: #591d02;
+         border-radius: 50%;
+         top: 38%;
+         left: 33%;
+         transform: rotate(-18deg);
+         box-shadow: inset 0 -0.3vmin 0 rgba(255, 160, 90, 0.25);
+      }
+
+      .hat-bottom::after {
+         left: auto;
+         right: 33%;
+         transform: rotate(18deg);
+      }
+
+      /* STEP 6 | ALL 13 TAIL FEATHERS
+         All 13 feathers overlap until their angles differ. The feather divs
+         come first in the HTML, so the rest of the turkey paints over them. */
+      .tail {
+         width: 10%;
+         height: 40%;
+         background: var(--char-orange);
+         border-radius: 100% / 30% 30% 170% 170%;
+         z-index: 1;
+         /* Put the pivot at the center of the bottom edge so the tips fan out
+            while the bases stay together. */
+         transform-origin: 50% 100%;
+         top: 30%;
+         left: 50%;
+         transform: translate(-50%, 0);
+      }
+
+      /* Odd and even alternate the two Charizard orange tones */
+      .tail:nth-child(odd) {
+         background: var(--char-orange);
+      }
+
+      .tail:nth-child(even) {
+         background: var(--char-orange-dark);
+      }
+
+      /* Symmetric fan angles across all 13 tail feathers */
+      .tail:nth-child(1) {
+         transform: translate(-50%, 0) rotate(0deg);
+      }
+
+      .tail:nth-child(2) {
+         transform: translate(-50%, 0) rotate(17deg);
+      }
+
+      .tail:nth-child(3) {
+         transform: translate(-50%, 0) rotate(34deg);
+      }
+
+      .tail:nth-child(4) {
+         transform: translate(-50%, 0) rotate(51deg);
+      }
+
+      .tail:nth-child(5) {
+         transform: translate(-50%, 0) rotate(68deg);
+      }
+
+      .tail:nth-child(6) {
+         transform: translate(-50%, 0) rotate(85deg);
+      }
+
+      /* 7th tail feather in the bottom-right spot (102deg) topped with Charizard's flame */
+      .tail:nth-child(7) {
+         transform: translate(-50%, 0) rotate(102deg);
+      }
+
+      /* Glowing red-orange outer tail flame on the tip of the 7th feather */
+      .tail:nth-child(7)::before {
+         content: "";
+         display: block;
+         position: absolute;
+         width: 7.6vmin;
+         height: 10.8vmin;
+         left: 50%;
+         top: -7.8vmin;
+         background: radial-gradient(circle at 50% 68%, var(--flame-orange) 0%, var(--flame-red) 82%);
+         border-radius: 50% 50% 50% 50% / 68% 68% 32% 32%;
+         clip-path: polygon(50% 0%, 74% 26%, 96% 52%, 86% 84%, 50% 100%, 14% 84%, 4% 52%, 26% 26%);
+         box-shadow: 0 0 2.4vmin var(--flame-orange), 0 0 4.2vmin rgba(230, 34, 0, 0.55);
+         transform-origin: 50% 90%;
+         animation: charizard-flame-outer 0.85s ease-in-out infinite alternate;
+      }
+
+      /* Bright yellow inner flame core */
+      .tail:nth-child(7)::after {
+         content: "";
+         display: block;
+         position: absolute;
+         width: 4vmin;
+         height: 6.2vmin;
+         left: 50%;
+         top: -4vmin;
+         background: radial-gradient(circle at 50% 72%, #fff9b0 0%, var(--flame-yellow) 65%, var(--flame-orange) 100%);
+         border-radius: 50% 50% 50% 50% / 70% 70% 30% 30%;
+         clip-path: polygon(50% 0%, 82% 45%, 78% 85%, 50% 100%, 22% 85%, 18% 45%);
+         transform-origin: 50% 90%;
+         animation: charizard-flame-inner 0.6s ease-in-out infinite alternate;
+      }
+
+      @keyframes charizard-flame-outer {
+         0% {
+            transform: translate(-50%, 0) rotate(-66deg) scale(0.95, 0.94);
+         }
+         100% {
+            transform: translate(-50%, 0) rotate(-56deg) scale(1.06, 1.08);
+         }
+      }
+
+      @keyframes charizard-flame-inner {
+         0% {
+            transform: translate(-50%, 0) rotate(-58deg) scale(0.92, 0.95);
+         }
+         100% {
+            transform: translate(-50%, 0) rotate(-64deg) scale(1.08, 1.1);
+         }
+      }
+
+      .tail:nth-child(8) {
+         transform: translate(-50%, 0) rotate(-17deg);
+      }
+
+      .tail:nth-child(9) {
+         transform: translate(-50%, 0) rotate(-34deg);
+      }
+
+      .tail:nth-child(10) {
+         transform: translate(-50%, 0) rotate(-51deg);
+      }
+
+      .tail:nth-child(11) {
+         transform: translate(-50%, 0) rotate(-68deg);
+      }
+
+      .tail:nth-child(12) {
+         transform: translate(-50%, 0) rotate(-85deg);
+      }
+
+      .tail:nth-child(13) {
+         transform: translate(-50%, 0) rotate(-102deg);
+      }
+   </style>
 </head>
 
 <body>
